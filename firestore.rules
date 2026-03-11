@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidString(text, maxLen) {
+      return text is string && text.size() <= maxLen;
+    }
+    
+    // ===============================================================
+    // Users Collection
+    // ===============================================================
+    
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && hasRequiredFields(['uid', 'email']);
+      allow update: if isOwner(userId);
+      
+      // History Subcollection
+      match /history/{historyId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) && 
+                      hasRequiredFields(['userId', 'productName', 'timestamp']) &&
+                      request.resource.data.userId == userId &&
+                      isValidString(request.resource.data.productName, 200);
+        allow update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Personas Subcollection
+      match /personas/{personaId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                      hasRequiredFields(['userId', 'name', 'description']) &&
+                      request.resource.data.userId == userId &&
+                      isValidString(request.resource.data.name, 100) &&
+                      isValidString(request.resource.data.description, 1000);
+        allow update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Templates Subcollection
+      match /templates/{templateId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                      hasRequiredFields(['userId', 'name', 'structure']) &&
+                      request.resource.data.userId == userId &&
+                      isValidString(request.resource.data.name, 100) &&
+                      isValidString(request.resource.data.structure, 2000);
+        allow update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Hashtags Subcollection
+      match /hashtags/{hashtagId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                      hasRequiredFields(['userId', 'name', 'tags']) &&
+                      request.resource.data.userId == userId &&
+                      isValidString(request.resource.data.name, 100) &&
+                      isValidString(request.resource.data.tags, 1000);
+        allow update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

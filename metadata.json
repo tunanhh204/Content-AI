@@ -1,0 +1,5 @@
+{
+  "name": "Content GenPro AI",
+  "description": "Ứng dụng tạo content marketing tự động từ hình ảnh và tên sản phẩm sử dụng Gemini AI.",
+  "requestFramePermissions": []
+}

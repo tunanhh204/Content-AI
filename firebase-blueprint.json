@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email", "description": "User email" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User photo URL" },
+        "createdAt": { "type": "number", "description": "Timestamp of account creation" }
+      },
+      "required": ["uid", "email"]
+    },
+    "HistoryItem": {
+      "title": "History Item",
+      "description": "A record of generated content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "timestamp": { "type": "number", "description": "Creation timestamp" },
+        "productName": { "type": "string", "description": "Name of the product" },
+        "productLink": { "type": "string", "description": "Link to the product" },
+        "productDescription": { "type": "string", "description": "Description of the product" },
+        "tone": { "type": "string", "description": "Tone used" },
+        "platform": { "type": "string", "enum": ["facebook", "tiktok", "ecommerce", "email", "hashtag"], "description": "Platform target" },
+        "results": { 
+          "type": "array", 
+          "description": "Generated content results",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "platform": { "type": "string", "description": "Platform specific for this result" }
+            }
+          }
+        },
+        "adTitles": { "type": "array", "items": { "type": "string" }, "description": "Generated ad titles" },
+        "thumbnail": { "type": "string", "description": "Base64 or URL of thumbnail" }
+      },
+      "required": ["userId", "productName", "timestamp"]
+    },
+    "Persona": {
+      "title": "Persona",
+      "description": "Saved brand voice or persona",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "name": { "type": "string", "description": "Name of the persona" },
+        "description": { "type": "string", "description": "Description of the persona tone/style" },
+        "createdAt": { "type": "number", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "name", "description"]
+    },
+    "CustomTemplate": {
+      "title": "Custom Template",
+      "description": "User defined content template",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "name": { "type": "string", "description": "Template name" },
+        "structure": { "type": "string", "description": "Template structure/prompt" },
+        "createdAt": { "type": "number", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "name", "structure"]
+    },
+    "HashtagSet": {
+      "title": "Hashtag Set",
+      "description": "User defined hashtag collection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "name": { "type": "string", "description": "Set name" },
+        "tags": { "type": "string", "description": "Space separated hashtags" },
+        "createdAt": { "type": "number", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "name", "tags"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "users/{userId}/history/{historyId}": {
+      "schema": "HistoryItem",
+      "description": "User's generation history"
+    },
+    "users/{userId}/personas/{personaId}": {
+      "schema": "Persona",
+      "description": "User's saved personas"
+    },
+    "users/{userId}/templates/{templateId}": {
+      "schema": "CustomTemplate",
+      "description": "User's custom templates"
+    },
+    "users/{userId}/hashtags/{hashtagId}": {
+      "schema": "HashtagSet",
+      "description": "User's saved hashtag sets"
+    }
+  }
+}
